@@ -15,7 +15,7 @@ from app.applications.states import ApplicationState  # &line[ApplicationState]
 from app.companies.models import Company  # &line[ApplicationCompany]
 from app.core.db import Base
 from app.applications import migrations  # noqa: F401  &line[ApplicationCompany]
-from app.interviews.models import Interview  # &line[Interviews]
+from app.appointments.models import Appointment  # &line[Appointments]
 
 
 class ApplicationSource(StrEnum):
@@ -68,13 +68,13 @@ class Application(Base):
         order_by="(StateChangeRecord.changed_at, StateChangeRecord.id)",
     )
     # &end[StateHistory]
-    # &begin[Interviews]
-    interviews: Mapped[list[Interview]] = relationship(
+    # &begin[Appointments]
+    appointments: Mapped[list[Appointment]] = relationship(
         back_populates="application",
         cascade="all, delete-orphan",
-        order_by=(Interview.scheduled_at, Interview.id),
+        order_by=(Appointment.scheduled_at, Appointment.id),
     )
-    # &end[Interviews]
+    # &end[Appointments]
 
     # &begin[ApplicationCompany]
     @property

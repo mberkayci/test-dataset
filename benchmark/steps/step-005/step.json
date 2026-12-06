@@ -1,0 +1,59 @@
+{
+  "$schema": "../../../schema/evolution-step.schema.json",
+  "id": "step-005",
+  "sequence": 5,
+  "before_version": "v004",
+  "after_version": "v005",
+  "prompts": [
+    {
+      "order": 1,
+      "path": "prompts/001.md"
+    },
+    {
+      "order": 2,
+      "path": "prompts/002.md"
+    },
+    {
+      "order": 3,
+      "path": "prompts/003.md"
+    }
+  ],
+  "scenario_types": [
+    "remove", "add", "rename"
+  ],
+  "expected_changes": [
+    {
+      "id": "change-001",
+      "operation": "remove",
+      "features_before": ["AutoAdvanceToInterview"],
+      "features_after": [],
+      "description": "Remove the auto transition interview feature from the system. It should be done manually."
+    },
+    {
+      "id": "change-002",
+      "operation": "add",
+      "features_before": [],
+      "features_after": ["InterviewType"],
+      "description": "Interviews should now have different types, such as interview, phone call or assessment center."
+    },
+    {
+      "id": "change-003",
+      "operation": "rename",
+      "features_before": [
+        "Interviews, AddInterview, UpdateInterview, ListInterviews, DeleteInterview"
+      ],
+      "features_after": [
+        "Appointments, AddAppointment, UpdateAppointment, ListAppointments, DeleteAppointment"
+      ],
+      "description": "Interviews are now called Appointments. The system should be updated to reflect this change in terminology."
+    },
+    {
+      "id": "change-004",
+      "operation": "add",
+      "features_before": [],
+      "features_after": ["AppointmentDuration", "AppointmentLocation", "AppointmentOutcome", "UpcomingAppointments"],
+      "description": "Add location, duration, link and outcome to appointments. Also list upcoming appointments sorted by date."
+    }
+  ],
+  "ground_truth": "ground-truth"
+}

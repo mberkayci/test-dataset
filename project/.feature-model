@@ -11,12 +11,16 @@ JobApplicationTracker
             ChangeState
             FilterByState
             StateHistory
-        Interviews
-            AddInterview
-                AutoAdvanceToInterview
-            ListInterviews
-            UpdateInterview
-            DeleteInterview
+        Appointments
+            AddAppointment
+            ListAppointments
+            UpdateAppointment
+            DeleteAppointment
+            AppointmentType
+            AppointmentLocation
+            AppointmentDuration
+            AppointmentOutcome
+            UpcomingAppointments
     Companies
         CreateCompany
         ListCompanies

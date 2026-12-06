@@ -1,0 +1,10 @@
+Appointments
+    AddAppointment
+    UpdateAppointment
+    ListAppointments
+    DeleteAppointment
+    AppointmentType
+    AppointmentLocation
+    AppointmentDuration
+    AppointmentOutcome
+    UpcomingAppointments

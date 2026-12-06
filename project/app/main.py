@@ -8,7 +8,7 @@ from app.companies import models as company_models  # noqa: F401  &line[Companie
 from app.core.db import init_db
 # &end[Database]
 from app.applications import router as applications  # &line[Applications]
-from app.interviews import router as interviews  # &line[Interviews]
+from app.appointments import router as appointments  # &line[Appointments]
 from app.companies import router as companies  # &line[Companies]
 
 # &begin[Database]
@@ -21,7 +21,8 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)  # &line[Database]
 app.include_router(applications.router)  # &line[Applications]
-app.include_router(interviews.router)  # &line[Interviews]
+app.include_router(appointments.router)  # &line[Appointments]
+app.include_router(appointments.overview_router)  # &line[UpcomingAppointments]
 app.include_router(companies.router)  # &line[Companies]
 
 @app.get("/")
