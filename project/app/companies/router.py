@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.companies import service
 from app.companies.schemas import CompanyCreate, CompanyRead, CompanyUpdate
 from app.companies.service import DuplicateCompanyName
+from app.companies.schemas import CompanyDetail  # &line[ContactCompany]
 from app.companies.service import CompanyHasApplications  # &line[ApplicationCompany]
 from app.core.db import get_db
 
@@ -36,12 +37,17 @@ def list_companies(db: Session = Depends(get_db)):
 
 
 # &begin[ViewCompany]
-@router.get("/{company_id}", response_model=CompanyRead)
+@router.get("/{company_id}", response_model=CompanyDetail)
 def get_company(company_id: int, db: Session = Depends(get_db)):
     company = service.get_company(db, company_id)
     if company is None:
         raise _not_found()
-    return company
+    # &begin[ContactCompany]
+    return CompanyDetail(
+        **CompanyRead.model_validate(company).model_dump(),
+        contacts=service.list_company_contacts(db, company_id),
+    )
+    # &end[ContactCompany]
 # &end[ViewCompany]
 
 

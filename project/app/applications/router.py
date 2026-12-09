@@ -8,6 +8,7 @@ from app.applications.schemas import StateChangeRead  # &line[StateHistory]
 from app.applications.states import ApplicationState, InvalidStateTransition  # &line[ApplicationState]
 from app.applications import service
 from app.applications.service import UnknownCompany  # &line[ApplicationCompany]
+from app.applications.service import InvalidReferral  # &line[ApplicationReferral]
 
 router = APIRouter(prefix="/applications", tags=["applications"])
 
@@ -30,6 +31,10 @@ def create_application(payload: ApplicationCreate, db: Session = Depends(get_db)
         return service.create_application(db, payload)
     except UnknownCompany as exc:
         raise _unknown_company(exc) from exc
+    # &begin[ApplicationReferral]
+    except InvalidReferral as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    # &end[ApplicationReferral]
     # &end[ApplicationCompany]
 # &end[CreateApplication]
 
@@ -68,6 +73,10 @@ def update_application(
         application = service.update_application(db, application_id, payload)
     except UnknownCompany as exc:
         raise _unknown_company(exc) from exc
+    # &begin[ApplicationReferral]
+    except InvalidReferral as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    # &end[ApplicationReferral]
     # &end[ApplicationCompany]
     if application is None:
         raise _not_found()

@@ -16,6 +16,7 @@ from app.companies.models import Company  # &line[ApplicationCompany]
 from app.core.db import Base
 from app.applications import migrations  # noqa: F401  &line[ApplicationCompany]
 from app.appointments.models import Appointment  # &line[Appointments]
+from app.contacts.models import Contact  # &line[ApplicationReferral]
 
 
 class ApplicationSource(StrEnum):
@@ -48,6 +49,13 @@ class Application(Base):
         )
     )
     applied_on: Mapped[date] = mapped_column(Date, default=date.today)
+    # &begin[ApplicationReferral]
+    # The contact who referred me; only set when source is "referral".
+    referred_by_contact_id: Mapped[int | None] = mapped_column(
+        ForeignKey("contacts.id", ondelete="SET NULL"), index=True, default=None
+    )
+    referred_by: Mapped[Contact | None] = relationship(lazy="joined")
+    # &end[ApplicationReferral]
     # &begin[ApplicationState]
     state: Mapped[ApplicationState] = mapped_column(
         Enum(
@@ -81,6 +89,12 @@ class Application(Base):
     def company_name(self) -> str:
         return self.company.name
     # &end[ApplicationCompany]
+
+    # &begin[ApplicationReferral]
+    @property
+    def referred_by_name(self) -> str | None:
+        return self.referred_by.name if self.referred_by else None
+    # &end[ApplicationReferral]
 
 
 # &begin[StateHistory]

@@ -3,6 +3,7 @@ from typing import Annotated
 
 from pydantic import BaseModel, ConfigDict, StringConstraints, field_validator
 from pydantic import Field, HttpUrl  # &line[AppointmentLocation]
+from pydantic import Field  # &line[AppointmentContacts]
 
 from app.appointments.models import AppointmentType  # &line[AppointmentType]
 
@@ -26,6 +27,7 @@ class AppointmentCreate(BaseModel):
     meeting_link: HttpUrl | None = None
     # &end[AppointmentLocation]
     notes: Notes | None = None
+    contact_ids: list[int] = Field(default_factory=list)  # &line[AppointmentContacts]
     # No outcome here: it is filled in afterwards via update.
 
     @field_validator("scheduled_at")
@@ -60,6 +62,17 @@ class AppointmentUpdate(BaseModel):
     # &end[AppointmentLocation]
     notes: Notes | None = None
     outcome: Notes | None = None  # &line[AppointmentOutcome]
+    # &begin[AppointmentContacts]
+    # Replaces the whole list; send [] to remove everyone.
+    contact_ids: list[int] | None = None
+
+    @field_validator("contact_ids", mode="before")
+    @classmethod
+    def reject_null_contacts(cls, value):
+        if value is None:
+            raise ValueError("use [] to remove all contacts")
+        return value
+    # &end[AppointmentContacts]
 
     @field_validator("scheduled_at", "type", mode="before")
     @classmethod
@@ -95,6 +108,16 @@ class AppointmentUpdate(BaseModel):
 # &end[UpdateAppointment]
 
 
+# &begin[AppointmentContacts]
+class AppointmentContactRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    role: str | None
+# &end[AppointmentContacts]
+
+
 class AppointmentRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -109,6 +132,7 @@ class AppointmentRead(BaseModel):
     # &end[AppointmentLocation]
     notes: str | None
     outcome: str | None  # &line[AppointmentOutcome]
+    contacts: list[AppointmentContactRead]  # &line[AppointmentContacts]
 
     @field_validator("scheduled_at")
     @classmethod

@@ -4,10 +4,12 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.applications.models import Application
+from app.applications.models import ApplicationSource  # &line[ApplicationReferral]
 from app.applications.models import StateChangeRecord  # &line[StateHistory]
 from app.applications.schemas import ApplicationCreate, ApplicationUpdate
 from app.applications.states import ApplicationState, ensure_transition_allowed  # &line[ApplicationState]
 from app.companies.models import Company  # &line[ApplicationCompany]
+from app.contacts.models import Contact  # &line[ApplicationReferral]
 
 
 def _normalize(data: dict[str, Any]) -> dict[str, Any]:
@@ -30,9 +32,31 @@ def _ensure_company_exists(db: Session, company_id: int) -> None:
 # &end[ApplicationCompany]
 
 
+# &begin[ApplicationReferral]
+class InvalidReferral(Exception):
+    pass
+
+
+def _check_referral(
+    db: Session, source: ApplicationSource, contact_id: int | None, contact_changed: bool = True
+) -> None:
+    """A referrer must be an existing contact, and only referral applications have one."""
+    if contact_id is None:
+        return
+    if contact_changed and db.get(Contact, contact_id) is None:
+        raise InvalidReferral(f"Contact {contact_id} does not exist.")
+    if source != ApplicationSource.REFERRAL:
+        raise InvalidReferral(
+            "Only applications with source 'referral' can have a referring contact; "
+            "set referred_by_contact_id to null or change the source to 'referral'."
+        )
+# &end[ApplicationReferral]
+
+
 # &begin[CreateApplication]
 def create_application(db: Session, payload: ApplicationCreate) -> Application:
     _ensure_company_exists(db, payload.company_id)  # &line[ApplicationCompany]
+    _check_referral(db, payload.source, payload.referred_by_contact_id)  # &line[ApplicationReferral]
     application = Application(**_normalize(payload.model_dump()))
     db.add(application)
     db.commit()
@@ -73,6 +97,14 @@ def update_application(
     if "company_id" in changes:
         _ensure_company_exists(db, changes["company_id"])
     # &end[ApplicationCompany]
+    # &begin[ApplicationReferral]
+    _check_referral(
+        db,
+        changes.get("source", application.source),
+        changes.get("referred_by_contact_id", application.referred_by_contact_id),
+        contact_changed="referred_by_contact_id" in changes,
+    )
+    # &end[ApplicationReferral]
     for field, value in changes.items():
         setattr(application, field, value)
     db.commit()
@@ -128,6 +160,20 @@ def apply_state_change(
     # &end[StateHistory]
     application.state = new_state
 # &end[ChangeState]
+
+
+# &begin[ApplicationReferral]
+def list_referrals(db: Session, contact_id: int) -> list[Application] | None:
+    """Applications this contact referred me to, newest first; None if the contact doesn't exist."""
+    if db.get(Contact, contact_id) is None:
+        return None
+    stmt = (
+        select(Application)
+        .where(Application.referred_by_contact_id == contact_id)
+        .order_by(Application.applied_on.desc(), Application.id.desc())
+    )
+    return list(db.scalars(stmt))
+# &end[ApplicationReferral]
 
 
 # &begin[StateHistory]

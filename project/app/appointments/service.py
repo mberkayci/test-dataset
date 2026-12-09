@@ -8,6 +8,7 @@ from app.applications.models import Application
 from app.applications.states import ApplicationState  # &line[AddAppointment]
 from app.appointments.models import Appointment
 from app.appointments.schemas import AppointmentCreate, AppointmentUpdate
+from app.contacts.models import Contact  # &line[AppointmentContacts]
 
 
 # &begin[AppointmentLocation]
@@ -17,6 +18,24 @@ def _plain_link(data: dict) -> dict:
         data["meeting_link"] = str(data["meeting_link"])
     return data
 # &end[AppointmentLocation]
+
+
+# &begin[AppointmentContacts]
+class UnknownContacts(Exception):
+    def __init__(self, contact_ids: list[int]):
+        self.contact_ids = contact_ids
+        super().__init__(f"Contact(s) {', '.join(map(str, contact_ids))} do not exist.")
+
+
+def _resolve_contacts(db: Session, contact_ids: list[int]) -> list[Contact]:
+    """The contacts with these ids (duplicates ignored). Raises UnknownContacts."""
+    wanted = set(contact_ids)
+    found = list(db.scalars(select(Contact).where(Contact.id.in_(wanted)))) if wanted else []
+    missing = sorted(wanted - {c.id for c in found})
+    if missing:
+        raise UnknownContacts(missing)
+    return found
+# &end[AppointmentContacts]
 
 
 def _get_owned(db: Session, application_id: int, appointment_id: int) -> Appointment | None:
@@ -51,6 +70,7 @@ def add_appointment(
         raise AppointmentNotAllowed(application.state)
     data = payload.model_dump()
     data = _plain_link(data)  # &line[AppointmentLocation]
+    data["contacts"] = _resolve_contacts(db, data.pop("contact_ids"))  # &line[AppointmentContacts]
     appointment = Appointment(application_id=application_id, **data)
     db.add(appointment)
     db.commit()
@@ -82,6 +102,10 @@ def update_appointment(
         return None
     data = payload.model_dump(exclude_unset=True)
     data = _plain_link(data)  # &line[AppointmentLocation]
+    # &begin[AppointmentContacts]
+    if "contact_ids" in data:
+        data["contacts"] = _resolve_contacts(db, data.pop("contact_ids"))
+    # &end[AppointmentContacts]
     for field, value in data.items():
         setattr(appointment, field, value)
     db.commit()

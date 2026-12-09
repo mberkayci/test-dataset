@@ -8,6 +8,7 @@ from app.appointments import service
 from app.appointments.schemas import AppointmentCreate, AppointmentRead, AppointmentUpdate
 from app.appointments.schemas import UpcomingAppointmentRead  # &line[UpcomingAppointments]
 from app.appointments.service import AppointmentNotAllowed  # &line[AddAppointment]
+from app.appointments.service import UnknownContacts  # &line[AppointmentContacts]
 
 router = APIRouter(prefix="/applications/{application_id}/appointments", tags=["appointments"])
 overview_router = APIRouter(prefix="/appointments", tags=["appointments"])  # &line[UpcomingAppointments]
@@ -28,6 +29,10 @@ def add_appointment(application_id: int, payload: AppointmentCreate, db: Session
         appointment = service.add_appointment(db, application_id, payload)
     except AppointmentNotAllowed as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    # &begin[AppointmentContacts]
+    except UnknownContacts as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    # &end[AppointmentContacts]
     if appointment is None:
         raise _application_not_found()
     return appointment
@@ -52,7 +57,12 @@ def update_appointment(
     payload: AppointmentUpdate,
     db: Session = Depends(get_db),
 ):
-    appointment = service.update_appointment(db, application_id, appointment_id, payload)
+    # &begin[AppointmentContacts]
+    try:
+        appointment = service.update_appointment(db, application_id, appointment_id, payload)
+    except UnknownContacts as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    # &end[AppointmentContacts]
     if appointment is None:
         raise _appointment_not_found()
     return appointment

@@ -17,6 +17,7 @@ class ApplicationCreate(BaseModel):
     job_url: HttpUrl | None = None
     source: ApplicationSource
     applied_on: date = Field(default_factory=date.today)
+    referred_by_contact_id: int | None = None  # &line[ApplicationReferral]
 # &end[CreateApplication]
 
 
@@ -29,6 +30,7 @@ class ApplicationUpdate(BaseModel):
     job_url: HttpUrl | None = None
     source: ApplicationSource | None = None
     applied_on: date | None = None
+    referred_by_contact_id: int | None = None  # &line[ApplicationReferral]
 
     @field_validator("company_id", "position", "source", "applied_on", mode="before")
     @classmethod
@@ -53,6 +55,10 @@ class ApplicationRead(BaseModel):
     source: ApplicationSource
     applied_on: date
     state: ApplicationState  # &line[ApplicationState]
+    # &begin[ApplicationReferral]
+    referred_by_contact_id: int | None
+    referred_by_name: str | None
+    # &end[ApplicationReferral]
 
 
 # &begin[ChangeState]

@@ -12,3 +12,9 @@ test_companies.py
 Companies
 helpers.py
 ApplicationCompany
+test_contacts.py
+Contacts
+test_referrals.py
+ApplicationReferral
+test_appointment_contacts.py
+AppointmentContacts

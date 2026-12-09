@@ -52,3 +52,19 @@ class CompanyRead(BaseModel):
     website: str | None
     location: str
     notes: str | None
+
+
+# &begin[ContactCompany]
+class CompanyContactRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    role: str | None
+    email: str | None
+    phone: str | None
+
+
+class CompanyDetail(CompanyRead):
+    contacts: list[CompanyContactRead]
+# &end[ContactCompany]

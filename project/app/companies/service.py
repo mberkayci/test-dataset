@@ -1,10 +1,12 @@
 from typing import Any
 
 from sqlalchemy import func, select
+from sqlalchemy import update  # &line[ContactCompany]
 from sqlalchemy.orm import Session
 
 from app.applications.models import Application  # &line[ApplicationCompany]
 from app.companies.models import Company
+from app.contacts.models import Contact  # &line[ContactCompany]
 from app.companies.schemas import CompanyCreate, CompanyUpdate
 
 
@@ -65,6 +67,17 @@ def get_company(db: Session, company_id: int) -> Company | None:
 # &end[ViewCompany]
 
 
+# &begin[ContactCompany]
+def list_company_contacts(db: Session, company_id: int) -> list[Contact]:
+    stmt = (
+        select(Contact)
+        .where(Contact.company_id == company_id)
+        .order_by(func.lower(Contact.name), Contact.id)
+    )
+    return list(db.scalars(stmt))
+# &end[ContactCompany]
+
+
 # &begin[UpdateCompany]
 def update_company(db: Session, company_id: int, payload: CompanyUpdate) -> Company | None:
     """None if the company doesn't exist. Raises DuplicateCompanyName if the name is taken."""
@@ -95,6 +108,10 @@ def delete_company(db: Session, company_id: int) -> bool:
     if count:
         raise CompanyHasApplications(count)
     # &end[ApplicationCompany]
+    # &begin[ContactCompany]
+    # Contacts outlive the company record; they just become unlinked.
+    db.execute(update(Contact).where(Contact.company_id == company_id).values(company_id=None))
+    # &end[ContactCompany]
     db.delete(company)
     db.commit()
     return True

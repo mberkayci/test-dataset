@@ -1,0 +1,6 @@
+Contacts
+    CreateContact
+    DeleteContact
+    UpdateContact
+    ListContacts
+    ViewContact
