@@ -6,6 +6,7 @@ from app.companies.schemas import CompanyCreate, CompanyRead, CompanyUpdate
 from app.companies.service import DuplicateCompanyName
 from app.companies.schemas import CompanyDetail  # &line[ContactCompany]
 from app.companies.service import CompanyHasApplications  # &line[ApplicationCompany]
+from app.companies.service import CompanyHasPostings  # &line[PostingCompany]
 from app.core.db import get_db
 
 router = APIRouter(prefix="/companies", tags=["companies"])
@@ -72,6 +73,10 @@ def delete_company(company_id: int, db: Session = Depends(get_db)):
         deleted = service.delete_company(db, company_id)
     except CompanyHasApplications as exc:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    # &begin[PostingCompany]
+    except CompanyHasPostings as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(exc)) from exc
+    # &end[PostingCompany]
     # &end[ApplicationCompany]
     if not deleted:
         raise _not_found()

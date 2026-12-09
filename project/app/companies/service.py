@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from app.applications.models import Application  # &line[ApplicationCompany]
 from app.companies.models import Company
 from app.contacts.models import Contact  # &line[ContactCompany]
+from app.postings.models import Posting  # &line[PostingCompany]
 from app.companies.schemas import CompanyCreate, CompanyUpdate
 
 
@@ -24,6 +25,16 @@ class CompanyHasApplications(Exception):
             f"Company still has {count} application(s); delete or reassign them first."
         )
 # &end[ApplicationCompany]
+
+
+# &begin[PostingCompany]
+class CompanyHasPostings(Exception):
+    def __init__(self, count: int):
+        self.count = count
+        super().__init__(
+            f"Company still has {count} job posting(s); delete or reassign them first."
+        )
+# &end[PostingCompany]
 
 
 def _normalize(data: dict[str, Any]) -> dict[str, Any]:
@@ -97,7 +108,8 @@ def update_company(db: Session, company_id: int, payload: CompanyUpdate) -> Comp
 
 # &begin[DeleteCompany]
 def delete_company(db: Session, company_id: int) -> bool:
-    """False if the company doesn't exist. Raises CompanyHasApplications if it is in use."""
+    """False if the company doesn't exist. Raises CompanyHasApplications or CompanyHasPostings
+    if it is in use."""
     company = db.get(Company, company_id)
     if company is None:
         return False
@@ -108,6 +120,13 @@ def delete_company(db: Session, company_id: int) -> bool:
     if count:
         raise CompanyHasApplications(count)
     # &end[ApplicationCompany]
+    # &begin[PostingCompany]
+    count = db.scalar(
+        select(func.count()).select_from(Posting).where(Posting.company_id == company_id)
+    )
+    if count:
+        raise CompanyHasPostings(count)
+    # &end[PostingCompany]
     # &begin[ContactCompany]
     # Contacts outlive the company record; they just become unlinked.
     db.execute(update(Contact).where(Contact.company_id == company_id).values(company_id=None))

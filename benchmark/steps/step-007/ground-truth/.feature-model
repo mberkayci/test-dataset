@@ -1,0 +1,11 @@
+Postings
+    CreatePosting
+    ViewPosting
+    DeletePosting
+    UpdatePosting
+    ListPostings
+    PostingCompany
+        FilterPostingsByCompany
+    ApplyToPosting
+        FilterPostingsByApplication
+    UpcomingDeadlines

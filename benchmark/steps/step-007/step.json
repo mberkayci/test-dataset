@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../schema/evolution-step.schema.json",
+  "id": "step-007",
+  "sequence": 7,
+  "before_version": "v006",
+  "after_version": "v007",
+  "prompts": [
+    {
+      "order": 1,
+      "path": "prompts/001.md"
+    },
+    {
+      "order": 2,
+      "path": "prompts/002.md"
+    },
+    {
+      "order": 3,
+      "path": "prompts/003.md"
+    }
+  ],
+  "scenario_types": [
+    "add", "modify"
+  ],
+  "expected_changes": [
+    {
+      "id": "change-001",
+      "operation": "add",
+      "features_before": [],
+      "features_after": [
+        "Postings", "CreatePosting", "UpdatePosting", "ListPostings", "DeletePosting", "ViewPosting", "PostingCompany"
+      ],
+      "description": "Add job postings. Postings can be created, updated, listed, deleted and viewed. A posting can be linked to a company."
+    },
+    {
+      "id": "change-002",
+      "operation": "modify",
+      "features_before": ["DeletePosting", "Applications"],
+      "features_after": ["DeletePosting", "Applications"],
+      "description": "Deleting a posting unlinks its applications instead of leaving dangling references."
+    },
+    {
+      "id": "change-003",
+      "operation": "add",
+      "features_before": [],
+      "features_after": ["ApplyToPosting"],
+      "description": "Create an application from a saved posting."
+    },
+    {
+      "id": "change-004",
+      "operation": "add",
+      "features_before": [],
+      "features_after": ["FilterPostingByCompany", "FilterPostingByApplication", "UpcomingDeadlines"],
+      "description": "List only postings not yet applied to, optionally for one company, and list postings with an upcoming deadline, soonest first."
+    }
+  ],
+  "ground_truth": "ground-truth"
+}

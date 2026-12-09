@@ -54,21 +54,12 @@
       "operation": "add",
       "features_before": [],
       "features_after": [
-        "ContactAddress"
-      ],
-      "description": "Add address information to contacts."
-    },
-    {
-      "id": "change-005",
-      "operation": "add",
-      "features_before": [],
-      "features_after": [
         "ApplicationReferral", "AppointmentContacts"
       ],
       "description": "Add referral information to applications and contact information to appointments."
     },
     {
-      "id": "change-006",
+      "id": "change-005",
       "operation": "modify",
       "features_before": ["CreateApplication", "UpdateApplication", "CreateAppointment", "UpdateAppointment", "AddAppointment"],
       "features_after": [

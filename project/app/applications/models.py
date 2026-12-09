@@ -56,6 +56,12 @@ class Application(Base):
     )
     referred_by: Mapped[Contact | None] = relationship(lazy="joined")
     # &end[ApplicationReferral]
+    # &begin[ApplyToPosting]
+    # The saved posting this application was created from; a posting is applied to at most once.
+    posting_id: Mapped[int | None] = mapped_column(
+        ForeignKey("postings.id", ondelete="SET NULL"), unique=True, index=True, default=None
+    )
+    # &end[ApplyToPosting]
     # &begin[ApplicationState]
     state: Mapped[ApplicationState] = mapped_column(
         Enum(

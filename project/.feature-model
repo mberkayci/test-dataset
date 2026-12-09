@@ -36,3 +36,14 @@ JobApplicationTracker
         UpdateContact
         DeleteContact
         ContactCompany
+    Postings
+        CreatePosting
+        ListPostings
+        ViewPosting
+        UpdatePosting
+        DeletePosting
+        PostingCompany
+            FilterPostingsByCompany
+        ApplyToPosting
+            FilterPostingsByApplied
+        UpcomingDeadlines

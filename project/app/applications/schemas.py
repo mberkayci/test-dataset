@@ -59,6 +59,7 @@ class ApplicationRead(BaseModel):
     referred_by_contact_id: int | None
     referred_by_name: str | None
     # &end[ApplicationReferral]
+    posting_id: int | None  # &line[ApplyToPosting]
 
 
 # &begin[ChangeState]

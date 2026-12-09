@@ -18,3 +18,9 @@ test_referrals.py
 ApplicationReferral
 test_appointment_contacts.py
 AppointmentContacts
+test_postings.py
+Postings
+test_apply_to_posting.py
+ApplyToPosting
+test_posting_filters.py
+Postings
